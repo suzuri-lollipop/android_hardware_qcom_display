@@ -29,6 +29,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <stdio.h>
 #include <ctype.h>
+#include <drm_lib_loader.h>
 #include <drm_logger.h>
 #include <utils/debug.h>
 #include <utils/utils.h>
@@ -42,6 +43,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using std::vector;
 
+using drm_utils::DRMLibLoader;
 using sde_drm::DRMDisplayType;
 using sde_drm::DRMConnectorInfo;
 using sde_drm::DRMRect;
@@ -197,7 +199,8 @@ DisplayError HWVirtualDRM::SetDisplayAttributes(const HWDisplayAttributes &displ
   }
 
   // Reload connector info for updated info
-  drm_mgr_intf_->GetConnectorInfo(token_.conn_id, &connector_info_);
+  DRMLibLoader::GetInstance()->GetConnectorInfo(drm_mgr_intf_, token_.conn_id,
+                                                &connector_info_);
   GetModeIndex(display_attributes, &mode_index);
 
   if (mode_index < 0) {
@@ -243,4 +246,3 @@ DisplayError HWVirtualDRM::GetDisplayIdentificationData(uint8_t *out_port, uint3
 }
 
 }  // namespace sdm
-

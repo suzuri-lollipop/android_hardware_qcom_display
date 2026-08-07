@@ -41,6 +41,8 @@ class DRMLibLoader {
   bool IsLoaded() { return is_loaded_; }
   sde_drm::GetDRMManager FuncGetDRMManager() { return func_get_drm_manager_; }
   sde_drm::DestroyDRMManager FuncDestroyDRMManager() { return func_destroy_drm_manager_; }
+  int GetConnectorInfo(sde_drm::DRMManagerInterface *drm_mgr_intf, uint32_t conn_id,
+                       sde_drm::DRMConnectorInfo *info);
 
   static DRMLibLoader *GetInstance();
   static void Destroy();

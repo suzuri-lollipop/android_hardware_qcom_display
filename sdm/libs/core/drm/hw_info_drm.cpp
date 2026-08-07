@@ -429,7 +429,8 @@ void HWInfoDRM::GetWBInfo(HWResourceInfo *hw_resource) {
   }
 
   sde_drm::DRMConnectorInfo connector_info;
-  drm_mgr_intf_->GetConnectorInfo(token.conn_id, &connector_info);
+  DRMLibLoader::GetInstance()->GetConnectorInfo(drm_mgr_intf_, token.conn_id,
+                                                &connector_info);
   for (auto &fmts : connector_info.formats_supported) {
     GetSDMFormat(fmts.first, fmts.second, &supported_sdm_formats);
   }

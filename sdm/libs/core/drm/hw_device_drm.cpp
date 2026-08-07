@@ -435,7 +435,8 @@ DisplayError HWDeviceDRM::Init() {
   }
 
   drm_mgr_intf_->CreateAtomicReq(token_, &drm_atomic_intf_);
-  drm_mgr_intf_->GetConnectorInfo(token_.conn_id, &connector_info_);
+  DRMLibLoader::GetInstance()->GetConnectorInfo(drm_mgr_intf_, token_.conn_id,
+                                                &connector_info_);
   hw_info_intf_->GetHWResourceInfo(&hw_resource_);
 
   InitializeConfigs();
@@ -917,6 +918,17 @@ DisplayError HWDeviceDRM::DozeSuspend(const HWQosData &qos_data, int *release_fe
 }
 
 void HWDeviceDRM::SetQOSData(const HWQosData &qos_data) {
+  // SOV37: skip zero-valued QoS votes. Attaching the core clk/BW properties flips the
+  // kernel into bw_control mode, where zero votes are trusted verbatim and the MDP
+  // core clock / bus bandwidth collapse (dsi FIFO UNDERFLOW after every unblank,
+  // panel noise on screen while the framebuffer stays clean). With no vote attached
+  // the kernel falls back to max performance, the known-good state used at boot.
+  if (!qos_data.clock_hz && !qos_data.core_ab_bps && !qos_data.core_ib_bps &&
+      !qos_data.llcc_ab_bps && !qos_data.llcc_ib_bps && !qos_data.dram_ab_bps &&
+      !qos_data.dram_ib_bps && !qos_data.rot_prefill_bw_bps && !qos_data.rot_clock_hz) {
+    DLOGI("Skipping zero QoS votes for crtc %d", token_.crtc_id);
+    return;
+  }
   drm_atomic_intf_->Perform(DRMOps::CRTC_SET_CORE_CLK, token_.crtc_id, qos_data.clock_hz);
   drm_atomic_intf_->Perform(DRMOps::CRTC_SET_CORE_AB, token_.crtc_id, qos_data.core_ab_bps);
   drm_atomic_intf_->Perform(DRMOps::CRTC_SET_CORE_IB, token_.crtc_id, qos_data.core_ib_bps);

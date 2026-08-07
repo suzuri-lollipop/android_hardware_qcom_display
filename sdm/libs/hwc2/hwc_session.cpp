@@ -932,10 +932,15 @@ int32_t HWCSession::GetDozeSupport(hwc2_device_t *device, hwc2_display_t display
   }
 
   HWCSession *hwc_session = static_cast<HWCSession *>(device);
+  // SOV37: the panel's doze/low-power path is not functional; advertising doze makes
+  // SurfaceFlinger hold the display in DOZE on every sleep (AOD dream), which re-powers
+  // the panel fully after blank (visible flicker, backlight stays on). Report no doze
+  // support so sleep uses HWC2_POWER_MODE_OFF and the panel powers down cleanly.
+  // Upstream behavior, restore when a proper panel low-power sequence exists:
+  //   if (display == HWC_DISPLAY_PRIMARY || display == hwc_session->GetNextBuiltinIndex())
+  //     *out_support = 1;
   *out_support = 0;
-  if (display == HWC_DISPLAY_PRIMARY || display == hwc_session->GetNextBuiltinIndex()) {
-    *out_support = 1;
-  }
+  (void)hwc_session;
 
   return HWC2_ERROR_NONE;
 }
